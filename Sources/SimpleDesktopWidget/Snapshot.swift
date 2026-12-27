@@ -36,6 +36,14 @@ enum Snapshot {
         s.longitude = -105.270
         s.showAlerts = true
         s.showLightning = true
+        s.showTempest = true
+        s.tempestSource = .account
+        s.tempestMetrics = TempestMetric.standard
+        s.tempestConditions = true
+        s.tempestHours = 0
+        s.tempestDays = 0
+        s.tempestWindUnit = .automatic
+        s.tempestPressureUnit = .automatic
         s.hideFinishedEvents = false
         s.maxEvents = 8
 
@@ -66,6 +74,18 @@ enum Snapshot {
         lightning.summary = .init(count: 23, nearestKm: 14 * 1.609344, nearestBearing: 280,
                                   latest: now.addingTimeInterval(-120))
 
+        let tempest = TempestModel()
+        tempest.signedIn = true
+        tempest.liveStatus = "live"
+        tempest.stations = [TempestStation(id: 1, name: "Backyard", timeZone: .current, deviceIDs: [])]
+        tempest.reading = TempestReading(time: now.addingTimeInterval(-30), values: [
+            "air_temperature": c(81.4), "feels_like": c(83), "temp_high": c(83.6), "temp_low": c(57.9),
+            "relative_humidity": 48, "dew_point": c(60), "wind_avg": 8 * mph, "wind_gust": 17 * mph,
+            "wind_direction": 285, "sea_level_pressure": 1009.8, "precip_accum_local_day": 3.1,
+            "uv": 5.2, "lightning_strike_count_last_3hr": 6, "lightning_strike_last_distance": 23,
+        ], pressureTrend: "falling")
+        tempest.forecast = TempestForecast(conditions: "Thunderstorms Possible", symbol: "cloud.bolt.rain.fill")
+
         let calendar = CalendarModel()
         calendar.access = .granted
         func ev(_ t: String, _ s: Date, _ e: Date, _ allDay: Bool = false, _ col: Color) -> EventItem {
@@ -88,6 +108,7 @@ enum Snapshot {
             .environmentObject(WallpaperBackdrop())
             .environmentObject(alerts)
             .environmentObject(lightning)
+            .environmentObject(tempest)
             .environment(\.widgetNow, now)
 
         let renderer = ImageRenderer(content: view)

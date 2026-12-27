@@ -88,6 +88,30 @@ final class Settings: ObservableObject {
     @Published var showLightning: Bool { didSet { save(showLightning, forKey: "showLightning") } }
     @Published var lightningRadiusKm: Double { didSet { save(lightningRadiusKm, forKey: "lightningRadiusKm") } }
 
+    // Tempest weather station
+    @Published var showTempest: Bool { didSet { save(showTempest, forKey: "showTempest") } }
+    @Published var tempestSource: TempestSource { didSet { save(tempestSource.rawValue, forKey: "tempestSource") } }
+    @Published var tempestHub: String { didSet { save(tempestHub, forKey: "tempestHub") } }
+    @Published var tempestName: String { didSet { save(tempestName, forKey: "tempestName") } }
+    /// Metres above sea level, for the hub's sea-level pressure; nil until it's set.
+    @Published var tempestElevation: Double? { didSet { save(tempestElevation, forKey: "tempestElevation") } }
+    @Published var tempestClientID: String { didSet { save(tempestClientID, forKey: "tempestClientID") } }
+    @Published var tempestStationID: Int { didSet { save(tempestStationID, forKey: "tempestStationID") } }
+    @Published var tempestMetrics: [TempestMetric] { didSet { save(tempestMetrics.map(\.rawValue), forKey: "tempestMetrics") } }
+    @Published var tempestConditions: Bool { didSet { save(tempestConditions, forKey: "tempestConditions") } }
+    @Published var tempestHours: Int { didSet { save(tempestHours, forKey: "tempestHours") } }
+    @Published var tempestDays: Int { didSet { save(tempestDays, forKey: "tempestDays") } }
+    @Published var tempestLive: Bool { didSet { save(tempestLive, forKey: "tempestLive") } }
+    @Published var tempestRapidWind: Bool { didSet { save(tempestRapidWind, forKey: "tempestRapidWind") } }
+    @Published var tempestPollMinutes: Int { didSet { save(tempestPollMinutes, forKey: "tempestPollMinutes") } }
+    @Published var tempestForecastMinutes: Int { didSet { save(tempestForecastMinutes, forKey: "tempestForecastMinutes") } }
+    @Published var tempestWindUnit: WindUnit { didSet { save(tempestWindUnit.rawValue, forKey: "tempestWindUnit") } }
+    @Published var tempestPressureUnit: PressureUnit { didSet { save(tempestPressureUnit.rawValue, forKey: "tempestPressureUnit") } }
+
+    var tempestNeedsForecast: Bool {
+        tempestConditions || tempestHours > 0 || tempestDays > 0 || tempestMetrics.contains(.sun)
+    }
+
     // Calendar
     @Published var excludedCalendars: [String] { didSet { save(excludedCalendars, forKey: "excludedCalendars") } }
     @Published var hideFinishedEvents: Bool { didSet { save(hideFinishedEvents, forKey: "hideFinishedEvents") } }
@@ -129,6 +153,24 @@ final class Settings: ObservableObject {
         showAlerts = bool("showAlerts", true)
         showLightning = bool("showLightning", false)    // Blitzortung is volunteer-run: opt-in
         lightningRadiusKm = dbl("lightningRadiusKm", 25 * 1.609344)
+
+        showTempest = bool("showTempest", false)
+        tempestSource = TempestSource(rawValue: str("tempestSource", "")) ?? .hub
+        tempestHub = str("tempestHub", "")
+        tempestName = str("tempestName", "")
+        tempestElevation = d.object(forKey: "tempestElevation") as? Double
+        tempestClientID = str("tempestClientID", "")
+        tempestStationID = int("tempestStationID", 0)
+        tempestMetrics = (d.array(forKey: "tempestMetrics") as? [String])?.compactMap(TempestMetric.init) ?? TempestMetric.standard
+        tempestConditions = bool("tempestConditions", true)
+        tempestHours = int("tempestHours", 0)
+        tempestDays = int("tempestDays", 0)
+        tempestLive = bool("tempestLive", true)
+        tempestRapidWind = bool("tempestRapidWind", true)
+        tempestPollMinutes = max(1, int("tempestPollMinutes", 5))
+        tempestForecastMinutes = max(5, int("tempestForecastMinutes", 30))
+        tempestWindUnit = WindUnit(rawValue: str("tempestWindUnit", "")) ?? .automatic
+        tempestPressureUnit = PressureUnit(rawValue: str("tempestPressureUnit", "")) ?? .automatic
 
         excludedCalendars = (d.array(forKey: "excludedCalendars") as? [String]) ?? []
         hideFinishedEvents = bool("hideFinishedEvents", false)

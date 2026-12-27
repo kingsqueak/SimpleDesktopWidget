@@ -12,6 +12,7 @@ struct SettingsView: View {
     @EnvironmentObject var icons: IconMover
     @EnvironmentObject var alerts: AlertsModel
     @EnvironmentObject var lightning: LightningMonitor
+    @EnvironmentObject var tempest: TempestModel
     @StateObject private var finder = LocationFinder()
     @State private var placeQuery = ""
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -24,6 +25,7 @@ struct SettingsView: View {
                 appearance
                 clock
                 weatherSection
+                TempestSettings(s: s, tempest: tempest)
                 calendarSection
                 general
             }

@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let iconMover = IconMover()
     let alerts = AlertsModel()
     let lightning = LightningMonitor()
+    let tempest = TempestModel()
 
     var widget: WidgetWindow!
     var settingsWindow: NSWindow?
@@ -78,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             .environmentObject(backdrop)
             .environmentObject(alerts)
             .environmentObject(lightning)
+            .environmentObject(tempest)
         let host = NSHostingView(rootView: root)
         host.sizingOptions = []
         widget.contentView = host
@@ -103,6 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         iconMover.start()
         alerts.start()
         lightning.start()
+        tempest.start()
         NotificationCenter.default.addObserver(forName: .widgetLocationChanged, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.alerts.refresh(); self?.lightning.apply() }
         }
@@ -122,7 +125,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc func configure() { state.configuring = true; settingsWindow?.makeKeyAndOrderFront(nil); NSApp.activate() }
-    @objc func refreshNow() { weather.refresh(); calendar.reload(); alerts.refresh() }
+    @objc func refreshNow() { weather.refresh(); calendar.reload(); alerts.refresh(); tempest.refresh() }
+    func applicationWillTerminate(_ note: Notification) { tempest.saveHistory() }
     @objc func quit() { NSApp.terminate(nil) }
 
     private func applyConfiguring(_ on: Bool) {
@@ -147,6 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 .environmentObject(iconMover)
                 .environmentObject(alerts)
                 .environmentObject(lightning)
+                .environmentObject(tempest)
             let w = NSWindow(contentViewController: NSHostingController(rootView: view))
             w.title = "SimpleDesktopWidget"
             w.styleMask = [.titled, .closable, .miniaturizable]

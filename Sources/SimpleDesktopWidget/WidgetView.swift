@@ -99,6 +99,10 @@ struct WidgetCard: View {
             Divider().overlay(s.textColor.color.opacity(0.25))
             WeatherView()
             Divider().overlay(s.textColor.color.opacity(0.25))
+            if s.showTempest {
+                TempestView()
+                Divider().overlay(s.textColor.color.opacity(0.25))
+            }
             EventsView()
         }
         .modifier(TextHalo(strength: s.textHalo, color: s.haloColor, scale: sc))

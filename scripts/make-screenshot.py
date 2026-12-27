@@ -20,7 +20,7 @@ ROOT = os.path.join(HERE, "..")
 OUT = os.path.join(ROOT, "packaging", "screenshot")
 BIN = os.path.join(ROOT, ".build", "release", "SimpleDesktopWidget")
 
-W, H = 3000, 1800          # canvas, in pixels (the widget is rendered at 2x)
+W, H = 3000, 2060          # canvas, in pixels (the widget is rendered at 2x)
 
 
 def ridge(seed, base, amp, step, roughness):
